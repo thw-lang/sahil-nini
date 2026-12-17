@@ -198,4 +198,121 @@
   };
 
   startButton?.addEventListener("click", startGame);
+  // Background song: smooth fade-out on pause/video play, fade-in on start
+  const bgMusic = $("#bg-music");
+  const musicToggle = $("#music-toggle");
+  const musicIcon = $("#music-icon");
+  const musicLabel = $("#music-label");
+  let userPausedMusic = false;
+  let fadeTimer = null;
+  const targetVolume = 1;
+
+  const stopFade = () => {
+    if (fadeTimer !== null) {
+      window.clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+  };
+
+  const syncMusicButton = (playing) => {
+    if (!musicToggle) return;
+    musicToggle.classList.toggle("is-playing", playing);
+    musicToggle.setAttribute("aria-pressed", String(playing));
+    if (musicIcon) musicIcon.textContent = playing ? "♫" : "♪";
+    if (musicLabel) musicLabel.textContent = playing ? "Song on" : "Play song";
+  };
+
+  const fadeToVolume = (endVolume, durationMs = 450, onDone = null) => {
+    if (!bgMusic) return;
+    stopFade();
+
+    const startVolume = bgMusic.volume;
+    const delta = endVolume - startVolume;
+    if (Math.abs(delta) < 0.01 || durationMs <= 0) {
+      bgMusic.volume = Math.max(0, Math.min(1, endVolume));
+      if (typeof onDone === "function") onDone();
+      return;
+    }
+
+    const stepMs = 30;
+    const steps = Math.max(1, Math.round(durationMs / stepMs));
+    let currentStep = 0;
+
+    fadeTimer = window.setInterval(() => {
+      currentStep += 1;
+      const progress = Math.min(1, currentStep / steps);
+      bgMusic.volume = Math.max(0, Math.min(1, startVolume + delta * progress));
+
+      if (progress >= 1) {
+        stopFade();
+        if (typeof onDone === "function") onDone();
+      }
+    }, stepMs);
+  };
+
+  const playMusicSmooth = () => {
+    if (!bgMusic || userPausedMusic) return;
+    stopFade();
+    if (bgMusic.paused) {
+      bgMusic.volume = 0.05;
+    }
+    const promise = bgMusic.play();
+    const startFadeIn = () => {
+      syncMusicButton(true);
+      fadeToVolume(targetVolume, 500);
+    };
+
+    if (promise && typeof promise.then === "function") {
+      promise.then(startFadeIn).catch(() => syncMusicButton(false));
+    } else {
+      startFadeIn();
+    }
+  };
+
+  const pauseMusicSmooth = (durationMs = 450) => {
+    if (!bgMusic) return;
+    syncMusicButton(false);
+    if (bgMusic.paused) {
+      stopFade();
+      bgMusic.volume = targetVolume;
+      return;
+    }
+    fadeToVolume(0, durationMs, () => {
+      bgMusic.pause();
+      bgMusic.volume = targetVolume;
+    });
+  };
+
+  bgMusic?.addEventListener("play", () => syncMusicButton(true));
+  bgMusic?.addEventListener("pause", () => syncMusicButton(false));
+
+  $$("video").forEach((video) => {
+    video.addEventListener("play", () => {
+      if (bgMusic && !bgMusic.paused) {
+        pauseMusicSmooth(400);
+      }
+    });
+  });
+
+  musicToggle?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!bgMusic) return;
+    if (bgMusic.paused || (fadeTimer !== null && bgMusic.volume === 0)) {
+      userPausedMusic = false;
+      playMusicSmooth();
+    } else {
+      userPausedMusic = true;
+      pauseMusicSmooth(450);
+    }
+  });
+
+  playMusicSmooth();
+
+  const unlockOnInteraction = () => {
+    if (!userPausedMusic && bgMusic && bgMusic.paused) {
+      playMusicSmooth();
+    }
+  };
+  document.addEventListener("pointerdown", unlockOnInteraction, { once: true });
+  document.addEventListener("keydown", unlockOnInteraction, { once: true });
 })();
