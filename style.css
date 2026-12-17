@@ -250,7 +250,12 @@ dialog::backdrop { background: rgba(49, 34, 48, .48); backdrop-filter: blur(8px)
   .letter-body { font-size: .88rem; line-height: 1.85; }
   .letter-paper { padding: 55px 23px 30px; }
   .lightbox-close { top: -15px; right: -5px; }
-   .music-toggle {
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+.music-toggle {
   position: fixed; right: 20px; bottom: 20px; z-index: 22;
   display: inline-flex; align-items: center; gap: 8px;
   min-height: 40px; padding: 0 15px;
@@ -265,9 +270,4 @@ dialog::backdrop { background: rgba(49, 34, 48, .48); backdrop-filter: blur(8px)
 .music-toggle.is-playing { color: #fff; border-color: transparent; background: linear-gradient(110deg, #df91ac, #b49bdc); }
 @media (max-width: 520px) {
   .music-toggle { right: 14px; bottom: 14px; padding: 0 12px; font-size: .74rem; }
-}
-```[cite: 32]
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
