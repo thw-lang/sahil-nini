@@ -67,7 +67,15 @@ img { display: block; max-width: 100%; }
 .eyebrow-line { width: 27px; height: 1px; background: #d8a4b9; }
 h1, h2, h3, .script-name { font-family: var(--serif); font-weight: 500; }
 h1 { margin: 0; font-size: clamp(5rem, 11vw, 9.6rem); line-height: .98; letter-spacing: -.075em; }
-.script-name { color: var(--rose); font-style: normal; padding-right: .05em; text-shadow: 0 12px 35px rgba(200, 111, 145, .16); }
+.script-name {
+  color: var(--rose);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transform: none;
+  padding-right: .05em;
+  text-shadow: 0 12px 35px rgba(200, 111, 145, .16);
+}
 .hero-heart { display: inline-block; color: #d28aa7; font-size: .46em; vertical-align: top; margin: .08em 0 0 .28em; letter-spacing: 0; }
 .hero-lede { max-width: 570px; margin: 24px auto 0; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.17rem); line-height: 1.9; }
 .hero-gallery { min-height: 300px; display: flex; justify-content: center; align-items: center; gap: 22px; margin: 28px auto 28px; position: relative; }
