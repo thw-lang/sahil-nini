@@ -198,7 +198,7 @@
   };
 
   startButton?.addEventListener("click", startGame);
-  // Background song: smooth fade-out on pause/video play, fade-in on start
+ // Background song: smooth fade-out on pause/video play, fade-in on start
   const bgMusic = $("#bg-music");
   const musicToggle = $("#music-toggle");
   const musicIcon = $("#music-icon");
@@ -297,7 +297,7 @@
   musicToggle?.addEventListener("click", (event) => {
     event.stopPropagation();
     if (!bgMusic) return;
-    if (bgMusic.paused || (fadeTimer !== null && bgMusic.volume === 0)) {
+    if (bgMusic.paused) {
       userPausedMusic = false;
       playMusicSmooth();
     } else {
@@ -307,12 +307,4 @@
   });
 
   playMusicSmooth();
-
-  const unlockOnInteraction = () => {
-    if (!userPausedMusic && bgMusic && bgMusic.paused) {
-      playMusicSmooth();
-    }
-  };
-  document.addEventListener("pointerdown", unlockOnInteraction, { once: true });
-  document.addEventListener("keydown", unlockOnInteraction, { once: true });
 })();
