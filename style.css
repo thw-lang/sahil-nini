@@ -279,3 +279,69 @@ dialog::backdrop { background: rgba(49, 34, 48, .48); backdrop-filter: blur(8px)
 @media (max-width: 520px) {
   .music-toggle { right: 14px; bottom: 14px; padding: 0 12px; font-size: .74rem; }
 }
+/* =========================================
+   SCROLL PROMPT & PURE CSS UNVEIL
+   ========================================= */
+
+.scroll-cue {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 15;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(190, 128, 158, .32);
+  background: rgba(255, 251, 253, .92);
+  color: #8f4d6c;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(82, 52, 76, .12);
+}
+
+@keyframes scroll-unveil {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+    clip-path: inset(0 0 14% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes cue-fade {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, 14px); }
+}
+
+@supports (animation-timeline: view()) {
+  .scroll-cue {
+    animation: cue-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 160px;
+  }
+
+  .hero,
+  .intro,
+  .section-heading,
+  .feature-card,
+  .game-card,
+  .closing {
+    animation: scroll-unveil linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+@media (max-width: 520px) {
+  .scroll-cue {
+    bottom: 68px;
+    font-size: .72rem;
+    padding: 8px 14px;
+  }
+}
